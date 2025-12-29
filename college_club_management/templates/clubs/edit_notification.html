@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Notification - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Edit Notification</h1>
+        <a href="{% url 'leader_notifications' %}" class="text-gray-600 hover:text-gray-800">
+            <i class="fas fa-times text-2xl"></i>
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-8">
+        <!-- Notification Info -->
+        <div class="bg-gray-50 rounded-lg p-4 mb-6 border border-gray-200">
+            <p class="text-sm text-gray-600">
+                <i class="fas fa-user mr-1"></i>Sent to: <span class="font-medium">{{ notification.user.get_full_name|default:notification.user.username }}</span>
+            </p>
+            {% if notification.club %}
+                <p class="text-sm text-gray-600 mt-1">
+                    <i class="fas fa-building mr-1"></i>Club: <span class="font-medium">{{ notification.club.name }}</span>
+                </p>
+            {% endif %}
+            <p class="text-sm text-gray-600 mt-1">
+                <i class="fas fa-clock mr-1"></i>Created: {{ notification.created_at|date:"M d, Y H:i" }}
+            </p>
+            {% if notification.read %}
+                <p class="text-sm text-green-600 mt-1">
+                    <i class="fas fa-check-circle mr-1"></i>Read{% if notification.read_at %} at {{ notification.read_at|date:"M d, Y H:i" }}{% endif %}
+                </p>
+            {% else %}
+                <p class="text-sm text-orange-600 mt-1">
+                    <i class="fas fa-clock mr-1"></i>Not yet read
+                </p>
+            {% endif %}
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label for="{{ notification_form.type.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Notification Type <span class="text-red-500">*</span>
+                </label>
+                {{ notification_form.type }}
+                {% if notification_form.type.errors %}
+                    {% for error in notification_form.type.errors %}
+                        <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ notification_form.title.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Title <span class="text-red-500">*</span>
+                </label>
+                {{ notification_form.title }}
+                {% if notification_form.title.errors %}
+                    {% for error in notification_form.title.errors %}
+                        <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ notification_form.message.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Message <span class="text-red-500">*</span>
+                </label>
+                {{ notification_form.message }}
+                {% if notification_form.message.errors %}
+                    {% for error in notification_form.message.errors %}
+                        <p class="text-sm text-red-500 mt-1">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <span>Editing this notification will update what the recipient sees.</span>
+            </div>
+
+            <div class="flex space-x-3">
+                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition flex-1">
+                    <i class="fas fa-save mr-2"></i>Update Notification
+                </button>
+                <a href="{% url 'leader_notifications' %}" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-3 px-6 rounded-lg transition flex-1 text-center">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

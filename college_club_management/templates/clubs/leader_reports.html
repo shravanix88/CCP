@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Activity Reports - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Reports for {{ activity.title }}</h1>
+        <p class="text-gray-600">
+            <i class="fas fa-calendar mr-2"></i>{{ activity.date|date:"M d, Y" }} | 
+            <i class="fas fa-map-marker-alt mr-2"></i>{{ activity.location }}
+        </p>
+        
+        <!-- Filter by Status -->
+        <div class="flex space-x-2 flex-wrap gap-2 mt-4">
+            <a href="{% url 'leader_reports' activity.pk %}" class="px-4 py-2 rounded-lg {% if not current_status %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-800{% endif %} transition">
+                All
+            </a>
+            {% for status_val, status_label in status_choices %}
+                <a href="?status={{ status_val }}" class="px-4 py-2 rounded-lg {% if current_status == status_val %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-800{% endif %} transition">
+                    {{ status_label }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if reports %}
+        <div class="space-y-4">
+            {% for report in reports %}
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">{{ report.title }}</h3>
+                            <p class="text-sm text-gray-500">
+                                <i class="fas fa-user mr-1"></i>Reported by {{ report.user.get_full_name|default:report.user.username }}
+                                <i class="fas fa-clock ml-4 mr-1"></i>{{ report.created_at|date:"M d, Y H:i" }}
+                            </p>
+                        </div>
+                        <span class="
+                            {% if report.status == 'new' %}bg-red-100 text-red-700
+                            {% elif report.status == 'reviewed' %}bg-yellow-100 text-yellow-700
+                            {% elif report.status == 'in_progress' %}bg-orange-100 text-orange-700
+                            {% elif report.status == 'resolved' %}bg-green-100 text-green-700
+                            {% else %}bg-gray-100 text-gray-700
+                            {% endif %}
+                            px-3 py-1 rounded text-sm font-semibold whitespace-nowrap
+                        ">
+                            {{ report.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="text-sm font-semibold text-gray-700 mb-1">Report Type:</p>
+                        <span class="inline-block bg-red-100 text-red-700 px-3 py-1 rounded text-xs">
+                            {{ report.get_type_display }}
+                        </span>
+                    </div>
+
+                    <p class="text-gray-700 mb-3">{{ report.description }}</p>
+
+                    {% if report.admin_response %}
+                        <div class="bg-gray-50 border-l-4 border-blue-500 p-4 mt-4">
+                            <p class="text-sm font-semibold text-gray-700 mb-1">Admin Response:</p>
+                            <p class="text-gray-700">{{ report.admin_response }}</p>
+                        </div>
+                    {% else %}
+                        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mt-4">
+                            <p class="text-sm text-yellow-700">
+                                <i class="fas fa-info-circle mr-2"></i>Awaiting admin review and response
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-lg shadow-md p-8 text-center">
+            <i class="fas fa-flag text-gray-300 text-5xl mb-4"></i>
+            <p class="text-gray-600">No reports filed for this activity.</p>
+        </div>
+    {% endif %}
+
+    <div class="mt-8">
+        <a href="{% url 'leader_dashboard' %}" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

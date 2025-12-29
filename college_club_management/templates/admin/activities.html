@@ -1,0 +1,84 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Activities - Admin View{% endblock %}
+
+{% block admin_title %}Activities{% endblock %}
+{% block admin_subtitle %}View all activities in the system (Read-Only){% endblock %}
+
+{% block admin_content %}
+<div class="max-w-7xl mx-auto">
+    
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <form method="get" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                    <input type="text" name="search" value="{{ search }}" placeholder="Search activities..." class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Filter</label>
+                    <select name="filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="all" {% if filter_type == 'all' %}selected{% endif %}>All Activities</option>
+                        <option value="active" {% if filter_type == 'active' %}selected{% endif %}>Active Only</option>
+                        <option value="inactive" {% if filter_type == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                        <option value="upcoming" {% if filter_type == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                        <option value="past" {% if filter_type == 'past' %}selected{% endif %}>Past</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Activities List -->
+    <div class="space-y-4">
+        {% if activities %}
+            {% for activity in activities %}
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">{{ activity.title }}</h3>
+                            <p class="text-gray-600">{{ activity.club.name }}</p>
+                        </div>
+                        <span class="inline-block px-3 py-1 text-xs rounded font-semibold {% if activity.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {% if activity.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                    
+                    <p class="text-gray-700 mb-4">{{ activity.description|truncatewords:30 }}</p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
+                        <div>
+                            <p class="text-gray-600">Date & Time</p>
+                            <p class="font-semibold text-gray-800">{{ activity.date|date:"M d, Y" }}{% if activity.start_time %} {{ activity.start_time|time:"H:i" }}{% endif %}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Location</p>
+                            <p class="font-semibold text-gray-800">{{ activity.location }}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Participants</p>
+                            <p class="font-semibold text-gray-800">{{ activity.participant_count }}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Created By</p>
+                            <p class="font-semibold text-gray-800">{{ activity.created_by|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                    
+                    <p class="text-gray-500 text-xs">Created: {{ activity.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                <p class="text-blue-700">No activities found</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock admin_content %}

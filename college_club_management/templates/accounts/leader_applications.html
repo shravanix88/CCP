@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Leader Applications - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold text-gray-800 mb-8">Leader Applications Management</h1>
+    
+    <!-- Pending Applications -->
+    <div class="mb-12">
+        <div class="flex items-center mb-6">
+            <svg class="w-6 h-6 text-yellow-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-7a1 1 0 11-2 0 1 1 0 012 0z" clip-rule="evenodd"></path>
+            </svg>
+            <h2 class="text-2xl font-bold text-gray-800">Pending Applications ({{ pending_apps.count }})</h2>
+        </div>
+        
+        {% if pending_apps %}
+            <div class="space-y-4">
+                {% for app in pending_apps %}
+                    <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">{{ app.user.get_full_name|default:app.user.username }}</h3>
+                                <p class="text-gray-600 text-sm">Username: {{ app.user.username }}</p>
+                                <p class="text-gray-600 text-sm">Email: {{ app.user.email }}</p>
+                                <p class="text-gray-600 text-sm">Student ID: {{ app.user.student_id|default:"Not provided" }}</p>
+                                <div class="mt-4">
+                                    <p class="text-sm font-semibold text-gray-700">Leadership Reason:</p>
+                                    <p class="text-gray-700 mt-2 bg-gray-50 p-3 rounded">{{ app.reason }}</p>
+                                </div>
+                                <p class="text-gray-500 text-xs mt-4">Applied: {{ app.applied_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="{% url 'approve_leader_application' app.id %}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold">
+                                    Approve
+                                </a>
+                                <a href="{% url 'reject_leader_application' app.id %}" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition font-semibold">
+                                    Reject
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                <p class="text-blue-700">No pending applications at the moment.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Approved Applications -->
+    <div class="mb-12">
+        <div class="flex items-center mb-6">
+            <svg class="w-6 h-6 text-green-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+            </svg>
+            <h2 class="text-2xl font-bold text-gray-800">Approved Applications ({{ approved_apps.count }})</h2>
+        </div>
+        
+        {% if approved_apps %}
+            <div class="space-y-4">
+                {% for app in approved_apps %}
+                    <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">{{ app.user.get_full_name|default:app.user.username }}</h3>
+                            <p class="text-gray-600 text-sm">Username: {{ app.user.username }}</p>
+                            <p class="text-gray-600 text-sm">Email: {{ app.user.email }}</p>
+                            <p class="text-green-600 font-semibold mt-2">✓ Approved as Club Leader</p>
+                            <p class="text-gray-500 text-xs mt-2">Reviewed: {{ app.reviewed_at|date:"M d, Y H:i" }} by {{ app.reviewed_by.username }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                <p class="text-blue-700">No approved applications yet.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Rejected Applications -->
+    <div>
+        <div class="flex items-center mb-6">
+            <svg class="w-6 h-6 text-red-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+            </svg>
+            <h2 class="text-2xl font-bold text-gray-800">Rejected Applications ({{ rejected_apps.count }})</h2>
+        </div>
+        
+        {% if rejected_apps %}
+            <div class="space-y-4">
+                {% for app in rejected_apps %}
+                    <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">{{ app.user.get_full_name|default:app.user.username }}</h3>
+                            <p class="text-gray-600 text-sm">Username: {{ app.user.username }}</p>
+                            <p class="text-gray-600 text-sm">Email: {{ app.user.email }}</p>
+                            {% if app.admin_notes %}
+                                <p class="text-sm font-semibold text-gray-700 mt-2">Reason for Rejection:</p>
+                                <p class="text-gray-700 mt-2 bg-gray-50 p-3 rounded">{{ app.admin_notes }}</p>
+                            {% endif %}
+                            <p class="text-gray-500 text-xs mt-2">Reviewed: {{ app.reviewed_at|date:"M d, Y H:i" }} by {{ app.reviewed_by.username }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                <p class="text-blue-700">No rejected applications.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Back Button -->
+    <div class="mt-12">
+        <a href="{% url 'home' %}" class="text-blue-600 hover:text-blue-800 font-semibold">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ club.name }} - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Club Header -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8 border border-accent">
+        <div class="h-64 bg-gradient-to-r from-primary to-secondary flex items-center justify-center relative">
+            {% if club.logo %}
+                <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="h-full w-full object-cover">
+            {% else %}
+                <i class="fas fa-users text-white text-8xl"></i>
+            {% endif %}
+        </div>
+        <div class="p-8">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-3xl font-bold text-dark mb-2">{{ club.name }}</h1>
+                    <p class="text-primary mb-4">{{ club.description }}</p>
+                    <div class="flex space-x-4 text-sm text-secondary">
+                        <span><i class="fas fa-users mr-1"></i>{{ club.member_count }} members</span>
+                        {% if club.leader %}
+                            <span><i class="fas fa-crown mr-1"></i>Led by {{ club.leader.get_full_name|default:club.leader.username }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    {% if user.is_authenticated %}
+                        {% if user == club.leader %}
+                            <span class="bg-accent-light text-primary px-4 py-2 rounded-lg">
+                                <i class="fas fa-crown mr-1"></i>Club Leader
+                            </span>
+                        {% elif user.is_admin or user.is_superuser %}
+                            <span class="bg-accent text-dark px-4 py-2 rounded-lg">
+                                <i class="fas fa-eye mr-1"></i>Viewing as Admin
+                            </span>
+                        {% elif membership_status == 'approved' %}
+                            <span class="bg-secondary-light text-secondary-dark px-4 py-2 rounded-lg">
+                                <i class="fas fa-check mr-1"></i>Member
+                            </span>
+                            <a href="{% url 'leave_club' club.pk %}" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition">
+                                Leave Club
+                            </a>
+                        {% elif membership_status == 'pending' %}
+                            <span class="bg-accent text-primary px-4 py-2 rounded-lg">
+                                <i class="fas fa-clock mr-1"></i>Pending Approval
+                            </span>
+                        {% elif membership_status == 'rejected' %}
+                            <a href="{% url 'join_club' club.pk %}" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition">
+                                <i class="fas fa-redo mr-1"></i>Reapply
+                            </a>
+                        {% else %}
+                            <a href="{% url 'join_club' club.pk %}" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition">
+                                <i class="fas fa-plus mr-1"></i>Join Club
+                            </a>
+                        {% endif %}
+                        
+                        {% if user == club.leader %}
+                            <a href="{% url 'create_activity' club.pk %}" class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-secondary-dark transition">
+                                <i class="fas fa-calendar-plus mr-1"></i>Add Activity
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition">
+                            Login to Join
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Activities Section -->
+        <div class="lg:col-span-2">
+            <h2 class="text-2xl font-bold text-dark mb-4">Recent Activities</h2>
+            {% if activities %}
+                <div class="space-y-4">
+                    {% for activity in activities %}
+                        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition border border-accent">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-dark mb-2">{{ activity.title }}</h3>
+                                    <p class="text-primary mb-3">{{ activity.description|truncatewords:30 }}</p>
+                                    <div class="flex space-x-4 text-sm text-secondary">
+                                        <span><i class="fas fa-clock mr-1"></i>{{ activity.date|date:"M d, Y" }}{% if activity.start_time %} - {{ activity.start_time|time:"H:i" }}{% endif %}</span>
+                                        <span><i class="fas fa-map-marker-alt mr-1"></i>{{ activity.location }}</span>
+                                        <span><i class="fas fa-users mr-1"></i>{{ activity.participant_count }} participants</span>
+                                    </div>
+                                </div>
+                                <a href="{% url 'activity_detail' activity.pk %}" class="text-primary hover:text-primary-dark font-semibold">
+                                    View →
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-white rounded-lg shadow-md p-8 text-center border border-accent border border-accent">
+                    <i class="fas fa-calendar-times text-accent text-5xl mb-4"></i>
+                    <p class="text-primary">No activities scheduled yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Members Section -->
+        <div>
+            <h2 class="text-2xl font-bold text-dark mb-4">Members</h2>
+            <div class="bg-white rounded-lg shadow-md p-6 border border-accent">
+                {% if members %}
+                    <ul class="space-y-3">
+                        {% for membership in members %}
+                            <li class="flex items-center justify-between space-x-3">
+                                <div class="flex items-center space-x-3 flex-1">
+                                    <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
+                                        {% if membership.user.profile_picture %}
+                                            <img src="{{ membership.user.profile_picture.url }}" alt="{{ membership.user.username }}" class="w-full h-full rounded-full object-cover">
+                                        {% else %}
+                                            <i class="fas fa-user text-primary"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-dark">{{ membership.user.get_full_name|default:membership.user.username }}</p>
+                                        <p class="text-xs text-secondary">Joined {{ membership.joined_at|date:"M d, Y" }}</p>
+                                    </div>
+                                    {% if membership.user.is_active %}
+                                        <span class="bg-secondary-light text-secondary-dark px-2 py-1 rounded text-xs font-semibold whitespace-nowrap">
+                                            <i class="fas fa-check-circle mr-1"></i>Active
+                                        </span>
+                                    {% else %}
+                                        <span class="bg-accent text-primary px-2 py-1 rounded text-xs font-semibold whitespace-nowrap">
+                                            <i class="fas fa-times-circle mr-1"></i>Inactive
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                {% if user == club.leader %}
+                                    <a href="{% url 'remove_member' membership.pk %}" class="bg-primary hover:bg-primary-dark text-white px-3 py-1 rounded text-sm whitespace-nowrap transition" onclick="return confirm('Remove member?')">
+                                        <i class="fas fa-trash-alt"></i> Remove
+                                    </a>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-primary text-center">No members yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

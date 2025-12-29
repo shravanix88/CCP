@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Leaders - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Manage Club Leaders</h1>
+        <a href="{% url 'admin_dashboard' %}" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-arrow-left mr-1"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Current Leaders -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-crown text-yellow-500 mr-2"></i>Current Club Leaders
+            </h2>
+            {% if leaders %}
+                <div class="space-y-3">
+                    {% for leader in leaders %}
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                    {% if leader.profile_picture %}
+                                        <img src="{{ leader.profile_picture.url }}" alt="{{ leader.username }}" class="w-full h-full rounded-full object-cover">
+                                    {% else %}
+                                        <i class="fas fa-user text-green-600 text-lg"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800">{{ leader.get_full_name|default:leader.username }}</p>
+                                    <p class="text-sm text-gray-500">{{ leader.email }}</p>
+                                    <p class="text-xs text-gray-400">@{{ leader.username }}</p>
+                                </div>
+                            </div>
+                            <form method="post" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ leader.pk }}">
+                                <input type="hidden" name="action" value="remove_leader">
+                                <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition text-sm" onclick="return confirm('Remove this user as a leader?')">
+                                    <i class="fas fa-user-minus mr-1"></i>Remove
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <i class="fas fa-user-slash text-gray-300 text-4xl mb-4"></i>
+                    <p class="text-gray-500">No club leaders assigned yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Potential Leaders (Members) -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-users text-blue-500 mr-2"></i>Members (Potential Leaders)
+            </h2>
+            {% if potential_leaders %}
+                <div class="space-y-3 max-h-96 overflow-y-auto">
+                    {% for member in potential_leaders %}
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                    {% if member.profile_picture %}
+                                        <img src="{{ member.profile_picture.url }}" alt="{{ member.username }}" class="w-full h-full rounded-full object-cover">
+                                    {% else %}
+                                        <i class="fas fa-user text-blue-600 text-lg"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800">{{ member.get_full_name|default:member.username }}</p>
+                                    <p class="text-sm text-gray-500">{{ member.email }}</p>
+                                    <p class="text-xs text-gray-400">@{{ member.username }}</p>
+                                </div>
+                            </div>
+                            <form method="post" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="user_id" value="{{ member.pk }}">
+                                <input type="hidden" name="action" value="make_leader">
+                                <button type="submit" class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 transition text-sm">
+                                    <i class="fas fa-crown mr-1"></i>Make Leader
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <i class="fas fa-user-plus text-gray-300 text-4xl mb-4"></i>
+                    <p class="text-gray-500">No members available to promote.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-blue-800 mb-2">
+            <i class="fas fa-info-circle mr-2"></i>About Club Leaders
+        </h3>
+        <ul class="text-blue-700 text-sm space-y-1">
+            <li>• Club Leaders can manage their assigned clubs and approve membership requests</li>
+            <li>• They can create, edit, and delete activities for their clubs</li>
+            <li>• You can assign a leader to a specific club when creating or editing the club</li>
+            <li>• A user can be a leader of multiple clubs</li>
+            <li>• Removing a leader who still manages clubs will show a warning</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

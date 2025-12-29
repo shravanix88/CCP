@@ -1,0 +1,604 @@
+    <!-- Suggestions/Ideas from Members -->
+    {% if club_suggestions %}
+    <div class="mb-12">
+        <h2 class="text-2xl font-bold text-dark mb-6">Member Suggestions & Ideas</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full bg-white rounded-lg shadow-md border border-accent">
+                <thead>
+                    <tr class="bg-accent-light text-primary">
+                        <th class="py-2 px-4 text-left">Club</th>
+                        <th class="py-2 px-4 text-left">Member</th>
+                        <th class="py-2 px-4 text-left">Suggestion</th>
+                        <th class="py-2 px-4 text-left">Status</th>
+                        <th class="py-2 px-4 text-left">Leader Response</th>
+                        <th class="py-2 px-4 text-left">Action</th>
+                        <th class="py-2 px-4 text-left">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for suggestion in club_suggestions %}
+                    <tr class="border-t">
+                        <td class="py-2 px-4">{{ suggestion.club.name }}</td>
+                        <td class="py-2 px-4">{{ suggestion.member.get_full_name|default:suggestion.member.username }}</td>
+                        <td class="py-2 px-4">{{ suggestion.content|truncatewords:20 }}</td>
+                        <td class="py-2 px-4">
+                            {% if suggestion.status == 'pending' %}
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">Pending</span>
+                            {% elif suggestion.status == 'accepted' %}
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Accepted</span>
+                            {% else %}
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-2 px-4 text-sm">{{ suggestion.response|default:'-' }}</td>
+                        <td class="py-2 px-4">
+                            {% if suggestion.status == 'pending' %}
+                            <form method="post" action="" class="flex flex-col gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="suggestion_id" value="{{ suggestion.id }}">
+                                <textarea name="response" rows="2" class="w-full border rounded px-2 py-1 text-xs mb-1" placeholder="Optional response to member"></textarea>
+                                <div class="flex gap-2">
+                                    <button type="submit" name="suggestion_action" value="accept" class="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-xs">Accept</button>
+                                    <button type="submit" name="suggestion_action" value="reject" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs">Reject</button>
+                                </div>
+                            </form>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td class="py-2 px-4 text-xs">{{ suggestion.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+{% extends 'base.html' %}
+
+{% block title %}Leader Dashboard - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-dark">Club Leader Dashboard</h1>
+    </div>
+
+    <!-- My Clubs Section -->
+    <div class="mb-12">
+        <h2 class="text-2xl font-bold text-dark mb-4">Club Description</h2>
+        {% if led_clubs %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for club in led_clubs %}
+                    <div class="bg-white rounded-lg shadow-md p-6 border border-accent">
+                        <h3 class="text-xl font-semibold text-dark mb-2">{{ club.name }}</h3>
+                        
+                        <div class="grid grid-cols-1 gap-3 my-4 py-4 border-y border-accent">
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-primary">{{ club.member_count }}</p>
+                                <p class="text-xs text-primary">Members</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <a href="{% url 'club_profile' club.pk %}" class="bg-primary hover:bg-primary-dark text-white px-3 py-2 rounded text-sm transition">
+                                <i class="fas fa-eye mr-1"></i>View
+                            </a>
+                            <a href="{% url 'create_activity' club.pk %}" class="bg-secondary hover:bg-secondary-dark text-white px-3 py-2 rounded text-sm transition">
+                                <i class="fas fa-calendar-plus mr-1"></i>Activity
+                            </a>
+                            <a href="{% url 'create_announcement' club.pk %}" class="bg-dark hover:bg-dark-light text-white px-3 py-2 rounded text-sm transition">
+                                <i class="fas fa-bullhorn mr-1"></i>Announce
+                            </a>
+                            {% if request.user == club.leader or request.user.is_admin %}
+                            <a href="{% url 'edit_club' club.pk %}" class="bg-white text-blue-600 px-3 py-2 rounded text-sm border border-blue-600 hover:bg-blue-50 transition font-semibold">
+                                <i class="fas fa-edit mr-1"></i>Edit Club
+                            </a>
+                            {% endif %}
+                        </div>
+
+                        <!-- Module Links -->
+                        <div class="bg-gradient-to-br from-accent-light to-accent rounded-lg p-4 border border-secondary mt-4">
+                            <h4 class="text-sm font-bold text-dark mb-3 flex items-center">
+                                <i class="fas fa-link text-primary mr-2"></i>Quick Links
+                            </h4>
+                            
+                            <div class="space-y-2">
+                                <a href="{% url 'leader_announcements' club.pk %}" class="flex items-center p-2 rounded hover:bg-white transition text-primary hover:text-primary-dark font-medium">
+                                    <i class="fas fa-megaphone text-primary mr-2 w-4"></i>Announcements
+                                </a>
+                                
+                                {% if club.activities.all %}
+                                    <div class="pt-2 border-t border-secondary-light">
+                                        <p class="text-xs font-semibold text-dark mb-2 px-2">Recent Activities ({{ club.activities_count }})</p>
+                                        {% for activity in club.activities.all|slice:":5" %}
+                                            <div class="mb-2 px-2">
+                                                <p class="text-xs font-medium text-primary mb-1">
+                                                    <i class="fas fa-calendar-check text-secondary mr-1"></i>{{ activity.title|truncatewords:4 }}
+                                                </p>
+                                                <div class="flex space-x-1 ml-3">
+                                                    <a href="{% url 'leader_feedback' activity.pk %}" class="flex-1 px-2 py-1 bg-accent hover:bg-accent-dark text-primary text-xs rounded transition font-medium">
+                                                        <i class="fas fa-comments mr-1"></i>Feedback
+                                                    </a>
+                                                    <a href="{% url 'leader_reports' activity.pk %}" class="flex-1 px-2 py-1 bg-secondary-light hover:bg-secondary text-dark text-xs rounded transition font-medium">
+                                                        <i class="fas fa-flag mr-1"></i>Reports
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p class="text-primary text-xs px-2 py-1 italic">No activities yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-lg shadow-md p-8 text-center border border-accent">
+                <p class="text-primary">You are not leading any clubs yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Member Management -->
+    <div>
+        <h2 class="text-2xl font-bold text-dark mb-4">Membership Management</h2>
+        
+        {% if led_clubs %}
+            <div class="space-y-6">
+                {% for club in led_clubs %}
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden border border-accent">
+                        <div class="bg-dark text-white px-6 py-3">
+                            <h3 class="text-lg font-semibold">{{ club.name }}</h3>
+                        </div>
+                        <div class="p-6">
+                            <!-- Pending Requests -->
+                            <h4 class="text-lg font-semibold text-dark mb-3">Pending Requests</h4>
+                            {% with has_pending=False %}
+                                {% for req in pending_requests %}
+                                    {% if req.club.id == club.id %}
+                                        {% with has_pending=True %}
+                                            <div class="bg-accent-light rounded-lg p-4 mb-3 border border-accent">
+                                                <div class="flex justify-between items-center">
+                                                    <div>
+                                                        <p class="font-semibold text-dark">{{ req.user.get_full_name|default:req.user.username }}</p>
+                                                        <p class="text-sm text-primary">{{ req.user.email }}</p>
+                                                        <p class="text-xs text-secondary">Requested: {{ req.joined_at|date:"M d, Y" }}</p>
+                                                    </div>
+                                                    <div class="flex gap-2">
+                                                        <a href="{% url 'approve_membership' req.pk %}" class="bg-secondary hover:bg-secondary-dark text-white px-3 py-1 rounded text-sm">
+                                                            <i class="fas fa-check"></i> Approve
+                                                        </a>
+                                                        <a href="{% url 'reject_membership' req.pk %}" class="bg-primary hover:bg-primary-dark text-white px-3 py-1 rounded text-sm">
+                                                            <i class="fas fa-times"></i> Decline
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                {% endfor %}
+                                {% if not has_pending %}
+                                    <p class="text-primary text-center py-4">No pending requests</p>
+                                {% endif %}
+                            {% endwith %}
+
+                            <!-- Approved Members -->
+                            <h4 class="text-lg font-semibold text-dark mt-6 mb-3 pt-6 border-t border-accent">Approved Members</h4>
+                            {% with has_members=False %}
+                                {% for member in approved_members %}
+                                    {% if member.club.id == club.id %}
+                                        {% with has_members=True %}
+                                            <div class="bg-accent-light rounded-lg p-4 mb-3 border border-accent">
+                                                <div class="flex justify-between items-center">
+                                                    <div>
+                                                        <p class="font-semibold text-dark">{{ member.user.get_full_name|default:member.user.username }}</p>
+                                                        <p class="text-sm text-primary">{{ member.user.email }}</p>
+                                                        <p class="text-xs text-secondary">Joined: {{ member.approved_at|date:"M d, Y" }}</p>
+                                                    </div>
+                                                    <a href="{% url 'remove_member' member.pk %}" class="bg-primary hover:bg-primary-dark text-white px-3 py-1 rounded text-sm" onclick="return confirm('Remove member?')">
+                                                        <i class="fas fa-trash-alt"></i> Remove
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-lg shadow-md p-8 text-center border border-accent">
+                <p class="text-primary">No clubs to manage.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Stats Section -->
+    {% if announcements or feedback or reports %}
+    <div class="mt-12">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Activity Overview</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% if announcements %}
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Recent Announcements</h3>
+                        <i class="fas fa-megaphone text-blue-600 text-2xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-blue-600 mb-2">{{ announcements.count }}</p>
+                    {% if announcements %}
+                        <p class="text-sm text-gray-600 mb-4">Latest: {{ announcements.0.title|truncatewords:5 }}</p>
+                        <a href="{% url 'leader_announcements' announcements.0.club.pk %}" class="text-blue-600 hover:text-blue-800 text-sm font-semibold">
+                            View all →
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if feedback %}
+                <div class="bg-white rounded-lg shadow-md p-6 border border-accent">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-dark">Feedback Received</h3>
+                        <i class="fas fa-comments text-secondary text-2xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-secondary mb-2">{{ feedback.count }}</p>
+                    {% if feedback %}
+                        <p class="text-sm text-primary mb-4">Status: {{ feedback.0.get_status_display }}</p>
+                        {% if feedback.0.activity %}
+                            <a href="{% url 'leader_feedback' feedback.0.activity.pk %}" class="text-secondary hover:text-secondary-dark text-sm font-semibold">
+                                View all →
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if reports %}
+                <div class="bg-white rounded-lg shadow-md p-6 border border-accent">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-dark">Reports</h3>
+                        <i class="fas fa-exclamation-triangle text-primary text-2xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-primary mb-2">{{ reports.count }}</p>
+                    {% if reports %}
+                        <p class="text-sm text-primary mb-4">Status: {{ reports.0.get_status_display }}</p>
+                        {% if reports.0.activity %}
+                            <a href="{% url 'leader_reports' reports.0.activity.pk %}" class="text-primary hover:text-primary-dark text-sm font-semibold">
+                                View all →
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Make Announcements Module -->
+    {% if led_clubs %}
+        <div class="mt-12">
+            <h2 class="text-2xl font-bold text-dark mb-4">
+                <i class="fas fa-bullhorn text-primary mr-2"></i>Make Announcements
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-8 border border-accent">
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="announcement_submit" value="1">
+                    
+                    <div>
+                        <label for="{{ announcement_form.title.id_for_label }}" class="block text-sm font-medium text-dark mb-2">
+                            Announcement Title <span class="text-primary">*</span>
+                        </label>
+                        {{ announcement_form.title }}
+                        {% if announcement_form.title.errors %}
+                            {% for error in announcement_form.title.errors %}
+                                <p class="text-sm text-primary mt-1">{{ error }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        <label for="{{ announcement_form.content.id_for_label }}" class="block text-sm font-medium text-dark mb-2">
+                            Content <span class="text-primary">*</span>
+                        </label>
+                        {{ announcement_form.content }}
+                        {% if announcement_form.content.errors %}
+                            {% for error in announcement_form.content.errors %}
+                                <p class="text-sm text-primary mt-1">{{ error }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="bg-accent-light border border-accent rounded-lg p-4 text-sm text-primary">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <span>This announcement will be posted to your club.</span>
+                    </div>
+                    
+                    <button type="submit" class="bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-6 rounded-lg transition w-full">
+                        <i class="fas fa-paper-plane mr-2"></i>Post Announcement
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Your Announcements -->
+        <div class="mt-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-dark">
+                    <i class="fas fa-list text-primary mr-2"></i>Your Announcements
+                </h3>
+                <a href="{% url 'all_leader_announcements' %}" class="text-primary hover:text-primary-dark text-sm font-semibold">
+                    View All →
+                </a>
+            </div>
+
+            {% if all_announcements %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden border border-accent">
+                    <div class="divide-y divide-accent">
+                        {% for announcement in all_announcements|slice:":3" %}
+                            <div class="p-4 hover:bg-accent-light transition">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex-1">
+                                        <h4 class="font-semibold text-dark">{{ announcement.title }}</h4>
+                                        <p class="text-sm text-primary mt-1">{{ announcement.content|truncatewords:15 }}</p>
+                                        <p class="text-xs text-secondary mt-2">
+                                            <i class="fas fa-building mr-1"></i>{{ announcement.club.name }} • 
+                                            <i class="fas fa-clock mr-1"></i>{{ announcement.created_at|date:"M d, Y H:i" }}
+                                        </p>
+                                    </div>
+                                    <div class="flex space-x-2 ml-4">
+                                        <a href="{% url 'edit_leader_announcement' announcement.pk %}" class="text-secondary hover:text-secondary-dark" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'delete_leader_announcement' announcement.pk %}" class="text-primary hover:text-primary-dark" title="Delete">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="bg-white rounded-lg shadow-md p-4 text-center border border-accent">
+                    <p class="text-primary text-sm">No announcements yet. Create one above!</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- Send Notifications Module -->
+    {% if led_clubs %}
+        <div class="mt-12">
+            <h2 class="text-2xl font-bold text-dark mb-4">
+                <i class="fas fa-bell text-secondary mr-2"></i>Send Notifications
+            </h2>
+            <div class="bg-white rounded-lg shadow-md p-8 border border-accent">
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="notification_submit" value="1">
+                    
+                    <div>
+                        <label for="{{ notification_form.title.id_for_label }}" class="block text-sm font-medium text-dark mb-2">
+                            Title <span class="text-primary">*</span>
+                        </label>
+                        {{ notification_form.title }}
+                    </div>
+                    
+                    <div>
+                        <label for="{{ notification_form.message.id_for_label }}" class="block text-sm font-medium text-dark mb-2">
+                            Message <span class="text-primary">*</span>
+                        </label>
+                        {{ notification_form.message }}
+                    </div>
+                    
+                    <div class="bg-accent-light border border-accent rounded-lg p-4 text-sm text-primary">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <span>This notification will be sent to all users. They can mark it as read, and you can track their status.</span>
+                    </div>
+                    
+                    <button type="submit" class="bg-secondary hover:bg-secondary-dark text-white font-semibold py-3 px-6 rounded-lg transition w-full">
+                        <i class="fas fa-paper-plane mr-2"></i>Send Notification
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Notifications Sections - Two columns -->
+        <div class="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Received Notifications Section -->
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-dark">
+                        <i class="fas fa-inbox text-primary mr-2"></i>Received Notifications
+                        {% if unread_received_count %}
+                            <span class="ml-2 bg-primary text-white text-xs px-2 py-1 rounded-full">{{ unread_received_count }} new</span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <p class="text-sm text-primary mb-4">Notifications about activity participation, feedback, membership requests, etc.</p>
+
+                {% if received_notifications %}
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden border border-accent">
+                        <div class="divide-y divide-accent">
+                            {% for notification in received_notifications|slice:":5" %}
+                                <div class="p-4 hover:bg-accent-light transition {% if not notification.read %}bg-accent-light{% endif %}">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-2 mb-1">
+                                                <span class="inline-block px-2 py-1 text-xs rounded font-semibold
+                                                    {% if notification.type == 'participation' %}bg-secondary-light text-secondary-dark
+                                                    {% elif notification.type == 'feedback' %}bg-accent text-primary
+                                                    {% elif notification.type == 'membership' %}bg-primary-light text-primary
+                                                    {% elif notification.type == 'activity' %}bg-accent-light text-dark
+                                                    {% else %}bg-accent text-dark{% endif %}">
+                                                    {{ notification.get_type_display }}
+                                                </span>
+                                                {% if not notification.read %}
+                                                    <span class="bg-primary text-white text-xs px-2 py-0.5 rounded-full">New</span>
+                                                {% endif %}
+                                            </div>
+                                            <h4 class="font-semibold text-dark">{{ notification.title }}</h4>
+                                            <p class="text-sm text-primary mt-1">{{ notification.message|truncatewords:15 }}</p>
+                                            <p class="text-xs text-secondary mt-2">
+                                                <i class="fas fa-clock mr-1"></i>{{ notification.created_at|date:"M d, Y H:i" }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if received_notifications_count > 5 %}
+                        <div class="text-center mt-4">
+                            <a href="{% url 'leader_notifications' %}" class="text-primary hover:text-primary-dark text-sm font-semibold">
+                                View All {{ received_notifications_count }} Notifications →
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center border border-accent">
+                        <i class="fas fa-inbox text-accent text-3xl mb-3"></i>
+                        <p class="text-primary text-sm">No notifications received yet.</p>
+                        <p class="text-secondary text-xs mt-1">You'll see notifications here when members participate in activities, give feedback, etc.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Sent Notifications Section -->
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-dark">
+                        <i class="fas fa-paper-plane text-secondary mr-2"></i>Sent Notifications
+                        <span class="ml-2 text-sm font-normal text-primary">({{ sent_notifications_count }} total)</span>
+                    </h3>
+                    <a href="{% url 'leader_notifications' %}" class="text-secondary hover:text-secondary-dark text-sm font-semibold">
+                        View All →
+                    </a>
+                </div>
+                <p class="text-sm text-primary mb-4">
+                    <span class="text-secondary"><i class="fas fa-check-circle mr-1"></i>{{ sent_read_count }} read</span>
+                    <span class="mx-2">|</span>
+                    <span class="text-primary"><i class="fas fa-clock mr-1"></i>{{ sent_unread_count }} unread</span>
+                </p>
+
+                {% if sent_notifications %}
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden border border-accent">
+                        <div class="divide-y divide-accent">
+                            {% for notification in sent_notifications|slice:":5" %}
+                                <div class="p-4 hover:bg-accent-light transition">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-2 mb-1">
+                                                <span class="inline-block bg-secondary-light text-secondary-dark px-2 py-1 text-xs rounded font-semibold">
+                                                    {{ notification.get_type_display }}
+                                                </span>
+                                                {% if notification.read %}
+                                                    <span class="bg-secondary text-white text-xs px-2 py-0.5 rounded-full">
+                                                        <i class="fas fa-check mr-1"></i>Read
+                                                    </span>
+                                                {% else %}
+                                                    <span class="bg-primary text-white text-xs px-2 py-0.5 rounded-full">
+                                                        <i class="fas fa-clock mr-1"></i>Unread
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            <h4 class="font-semibold text-dark">{{ notification.title }}</h4>
+                                            <p class="text-sm text-primary mt-1">{{ notification.message|truncatewords:15 }}</p>
+                                            <p class="text-xs text-secondary mt-2">
+                                                <i class="fas fa-user mr-1"></i>To: {{ notification.user.get_full_name|default:notification.user.username }}
+                                                <span class="mx-1">•</span>
+                                                <i class="fas fa-building mr-1"></i>{{ notification.club.name }}
+                                                <span class="mx-1">•</span>
+                                                <i class="fas fa-clock mr-1"></i>{{ notification.created_at|date:"M d, Y H:i" }}
+                                            </p>
+                                            {% if notification.read and notification.read_at %}
+                                                <p class="text-xs text-secondary mt-1">
+                                                    <i class="fas fa-eye mr-1"></i>Read at: {{ notification.read_at|date:"M d, Y H:i" }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex space-x-2 ml-4">
+                                            <a href="{% url 'edit_notification' notification.pk %}" class="text-secondary hover:text-secondary-dark" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'delete_notification' notification.pk %}" class="text-primary hover:text-primary-dark" title="Delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center border border-accent">
+                        <i class="fas fa-paper-plane text-accent text-3xl mb-3"></i>
+                        <p class="text-primary text-sm">No notifications sent yet.</p>
+                        <p class="text-secondary text-xs mt-1">Use the form above to send notifications to your club members!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Activities Section with Report Generation -->
+    <div class="mt-12">
+        <h2 class="text-2xl font-bold text-dark mb-4">Activities Management ({{ activities.count }})</h2>
+        
+        {% if activities %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden border border-accent">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-dark text-white">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-sm font-semibold">Activity</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold">Club</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold">Date</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold">Participants</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in activities %}
+                                <tr class="border-b border-accent hover:bg-accent-light">
+                                    <td class="px-6 py-4">
+                                        <a href="{% url 'activity_detail' activity.pk %}" class="text-primary hover:text-primary-dark font-semibold">
+                                            {{ activity.title }}
+                                        </a>
+                                    </td>
+                                    <td class="px-6 py-4">{{ activity.club.name }}</td>
+                                    <td class="px-6 py-4 text-sm text-primary">{{ activity.date|date:"M d, Y" }}{% if activity.start_time %} {{ activity.start_time|time:"H:i" }}{% endif %}</td>
+                                    <td class="px-6 py-4 text-center">
+                                        <span class="bg-accent-light text-primary px-3 py-1 rounded-full text-sm font-semibold">
+                                            {{ activity.participant_count }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center space-x-2">
+                                        <a href="{% url 'activity_detail' activity.pk %}" class="inline-block bg-primary hover:bg-primary-dark text-white px-3 py-1 rounded text-xs transition">
+                                            <i class="fas fa-eye mr-1"></i>View
+                                        </a>
+                                        <a href="{% url 'edit_activity' activity.pk %}" class="inline-block bg-secondary hover:bg-secondary-dark text-white px-3 py-1 rounded text-xs transition">
+                                            <i class="fas fa-edit mr-1"></i>Edit
+                                        </a>
+                                        <a href="{% url 'create_activity_report' activity.pk %}" class="inline-block bg-dark hover:bg-dark-light text-white px-3 py-1 rounded text-xs transition" title="Generate Activity Report">
+                                            <i class="fas fa-file-alt mr-1"></i>Report
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="bg-white rounded-lg shadow-md p-8 text-center border border-accent">
+                <i class="fas fa-calendar text-accent text-5xl mb-4"></i>
+                <p class="text-primary">No activities yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

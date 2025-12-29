@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Club Announcements - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Announcements for {{ club.name }}</h1>
+        <a href="{% url 'create_leader_announcement' club.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+            <i class="fas fa-plus mr-2"></i>New Announcement
+        </a>
+    </div>
+
+    {% if announcements %}
+        <div class="space-y-4">
+            {% for announcement in announcements %}
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">{{ announcement.title }}</h3>
+                            <p class="text-sm text-gray-500">Created by {{ announcement.created_by.get_full_name|default:announcement.created_by.username }} on {{ announcement.created_at|date:"M d, Y H:i" }}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <a href="{% url 'edit_leader_announcement' announcement.pk %}" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm transition">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'delete_leader_announcement' announcement.pk %}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition" onclick="return confirm('Delete this announcement?')">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </a>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mt-4">{{ announcement.content }}</p>
+                    {% if announcement.is_active %}
+                        <span class="inline-block bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold mt-3">Active</span>
+                    {% else %}
+                        <span class="inline-block bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-semibold mt-3">Inactive</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-lg shadow-md p-8 text-center">
+            <i class="fas fa-bullhorn text-gray-300 text-5xl mb-4"></i>
+            <p class="text-gray-600">No announcements yet. Create one to communicate with your club members!</p>
+            <a href="{% url 'create_leader_announcement' club.pk %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg mt-4 transition">
+                Create Announcement
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="mt-8">
+        <a href="{% url 'leader_dashboard' %}" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Profile Card -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="text-center">
+                <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="w-full h-full rounded-full object-cover">
+                    {% else %}
+                        <i class="fas fa-user text-gray-500 text-4xl"></i>
+                    {% endif %}
+                </div>
+                <h2 class="text-xl font-bold text-gray-800">{{ user.get_full_name|default:user.username }}</h2>
+                <p class="text-gray-600">@{{ user.username }}</p>
+                <span class="inline-block mt-2 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">{{ user.get_role_display }}</span>
+            </div>
+            
+            <hr class="my-6">
+            
+            <div class="space-y-3 text-sm">
+                <div class="flex items-center text-gray-600">
+                    <i class="fas fa-envelope w-6"></i>
+                    <span>{{ user.email|default:"Not provided" }}</span>
+                </div>
+                <div class="flex items-center text-gray-600">
+                    <i class="fas fa-phone w-6"></i>
+                    <span>{{ user.phone|default:"Not provided" }}</span>
+                </div>
+                <div class="flex items-center text-gray-600">
+                    <i class="fas fa-id-card w-6"></i>
+                    <span>{{ user.student_id|default:"Not provided" }}</span>
+                </div>
+                <div class="flex items-center text-gray-600">
+                    <i class="fas fa-calendar w-6"></i>
+                    <span>Joined {{ user.date_joined|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            
+            {% if user.bio %}
+                <hr class="my-6">
+                <p class="text-gray-600 text-sm">{{ user.bio }}</p>
+            {% endif %}
+            
+            <a href="{% url 'edit_profile' %}" class="block mt-6 w-full text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                <i class="fas fa-edit mr-1"></i>Edit Profile
+            </a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Club Memberships -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">My Club Memberships</h3>
+                {% if memberships %}
+                    <div class="space-y-3">
+                        {% for membership in memberships %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-users text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'club_detail' membership.club.pk %}" class="font-semibold text-gray-800 hover:text-blue-600">
+                                            {{ membership.club.name }}
+                                        </a>
+                                        <p class="text-xs text-gray-500">Joined {{ membership.joined_at|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                    {% if membership.status == 'approved' %}bg-green-100 text-green-700
+                                    {% elif membership.status == 'pending' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-red-100 text-red-700{% endif %}">
+                                    {{ membership.get_status_display }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-600 text-center py-4">You haven't joined any clubs yet.</p>
+                    <a href="{% url 'club_list' %}" class="block text-center text-blue-600 hover:text-blue-800">Explore Clubs →</a>
+                {% endif %}
+            </div>
+
+            <!-- Activity Participations -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">My Activities</h3>
+                {% if participations %}
+                    <div class="space-y-3">
+                        {% for participation in participations %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-calendar-check text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'activity_detail' participation.activity.pk %}" class="font-semibold text-gray-800 hover:text-blue-600">
+                                            {{ participation.activity.title }}
+                                        </a>
+                                        <p class="text-xs text-gray-500">{{ participation.activity.club.name }} • {{ participation.activity.date|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-gray-500">{% if participation.activity.start_time %}{{ participation.activity.start_time|time:"H:i" }}{% endif %}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-600 text-center py-4">You haven't registered for any activities yet.</p>
+                    <a href="{% url 'activity_list' %}" class="block text-center text-blue-600 hover:text-blue-800">Explore Activities →</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

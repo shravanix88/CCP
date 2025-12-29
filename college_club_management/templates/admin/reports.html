@@ -1,0 +1,159 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Reports - Admin View{% endblock %}
+
+{% block admin_title %}Reports & Analytics{% endblock %}
+{% block admin_subtitle %}Comprehensive system analytics and insights (Read-Only){% endblock %}
+
+{% block admin_content %}
+<div class="max-w-7xl mx-auto">
+    
+    <!-- User Statistics -->
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">User Statistics</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <p class="text-gray-600 text-sm">Total Users</p>
+                <p class="text-3xl font-bold text-gray-800">{{ user_stats.total }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <p class="text-gray-600 text-sm">Club Leaders</p>
+                <p class="text-3xl font-bold text-gray-800">{{ user_stats.leaders }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                <p class="text-gray-600 text-sm">Members</p>
+                <p class="text-3xl font-bold text-gray-800">{{ user_stats.members }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-orange-500">
+                <p class="text-gray-600 text-sm">Admins</p>
+                <p class="text-3xl font-bold text-gray-800">{{ user_stats.admins }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity Statistics -->
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Recent Activity (Last 7 Days)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="text-gray-600 text-sm mb-2">New User Signups</p>
+                <p class="text-3xl font-bold text-gray-800">{{ new_users_7days }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="text-gray-600 text-sm mb-2">New Activities Created</p>
+                <p class="text-3xl font-bold text-gray-800">{{ new_activities_7days }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Membership Statistics -->
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Club Membership Status</h2>
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-100 border-b">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in membership_stats %}
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-6 py-4 text-sm font-semibold text-gray-800">{{ stat.status|title }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">{{ stat.count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Top Clubs -->
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Top 10 Clubs (by Members)</h2>
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-100 border-b">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Club Name</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Leader</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Members</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Activities</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for club in top_clubs %}
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-6 py-4 text-sm font-semibold text-gray-800">{{ club.name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">{{ club.leader|default:"N/A" }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">{{ club.member_count }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">{{ club.activity_count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Top Activities -->
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Top 10 Activities (by Participants)</h2>
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-100 border-b">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Activity Title</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Club</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Date</th>
+                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Participants</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in top_activities %}
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-6 py-4 text-sm font-semibold text-gray-800">{{ activity.title }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">{{ activity.club.name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">{{ activity.date|date:"M d, Y" }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-800">{{ activity.participant_count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Feedback Statistics -->
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Feedback Summary</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">By Type</h3>
+                <div class="space-y-2">
+                    {% for item in feedback_by_type %}
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">{{ item.type|title }}</span>
+                            <span class="font-bold text-gray-800">{{ item.count }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">By Status</h3>
+                <div class="space-y-2">
+                    {% for item in feedback_by_status %}
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">{{ item.status|title }}</span>
+                            <span class="font-bold text-gray-800">{{ item.count }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Back Button -->
+    <div class="mt-8">
+    </div>
+</div>
+{% endblock admin_content %}

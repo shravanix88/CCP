@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - College Club Management{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-gradient-to-r from-primary to-secondary text-white py-20">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+        <h1 class="text-5xl font-bold mb-4">Welcome to College Club Hub</h1>
+        <p class="text-xl mb-8 text-accent-light">Discover clubs, join activities, and connect with your college community</p>
+        {% if not user.is_authenticated %}
+            <div class="space-x-4">
+                <a href="{% url 'register' %}" class="bg-accent-light text-dark px-8 py-3 rounded-lg font-semibold hover:bg-accent transition">
+                    Get Started
+                </a>
+                <a href="{% url 'club_list' %}" class="border-2 border-accent-light px-8 py-3 rounded-lg font-semibold hover:bg-accent-light hover:text-dark transition">
+                    Explore Clubs
+                </a>
+            </div>
+        {% else %}
+            <div class="space-x-4">
+                <a href="{% url 'club_list' %}" class="bg-accent-light text-dark px-8 py-3 rounded-lg font-semibold hover:bg-accent transition">
+                    Explore Clubs
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+<!-- Featured Clubs Section -->
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-3xl font-bold text-dark mb-8 text-center">Featured Clubs</h2>
+    
+    {% if clubs %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for club in clubs %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition border border-accent">
+                    <div class="h-48 bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
+                        {% if club.logo %}
+                            <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="h-full w-full object-cover">
+                        {% else %}
+                            <i class="fas fa-users text-accent-light text-6xl"></i>
+                        {% endif %}
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-dark mb-2">{{ club.name }}</h3>
+                        <p class="text-primary mb-4">{{ club.description|truncatewords:20 }}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-secondary">
+                                <i class="fas fa-users mr-1"></i>{{ club.member_count }} members
+                            </span>
+                            <a href="{% url 'club_detail' club.pk %}" class="text-primary hover:text-primary-dark font-semibold">
+                                View Details →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-8">
+            <a href="{% url 'club_list' %}" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary-dark transition">
+                View All Clubs
+            </a>
+        </div>
+    {% else %}
+        <p class="text-center text-primary">No clubs available yet.</p>
+    {% endif %}
+</div>
+
+<!-- Upcoming Activities Section -->
+<div class="bg-accent py-12">
+    <div class="max-w-7xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-dark mb-8 text-center">Upcoming Activities</h2>
+        
+        {% if upcoming_activities %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for activity in upcoming_activities %}
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition border border-secondary-light">
+                        <div class="h-40 bg-gradient-to-r from-secondary to-primary flex items-center justify-center">
+                            {% if activity.image %}
+                                <img src="{{ activity.image.url }}" alt="{{ activity.title }}" class="h-full w-full object-cover">
+                            {% else %}
+                                <i class="fas fa-calendar-alt text-accent-light text-5xl"></i>
+                            {% endif %}
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs text-primary font-semibold bg-accent-light px-2 py-1 rounded">{{ activity.club.name }}</span>
+                            <h3 class="text-lg font-semibold text-dark mt-2 mb-2">{{ activity.title }}</h3>
+                            <p class="text-primary text-sm mb-3">
+                                <i class="fas fa-clock mr-1"></i>{{ activity.date|date:"M d, Y" }}{% if activity.start_time %} - {{ activity.start_time|time:"H:i" }}{% endif %}
+                            </p>
+                            <p class="text-primary text-sm mb-3">
+                                <i class="fas fa-map-marker-alt mr-1"></i>{{ activity.location }}
+                            </p>
+                            <a href="{% url 'activity_detail' activity.pk %}" class="text-secondary-dark hover:text-primary font-semibold text-sm">
+                                Learn More →
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="text-center mt-8">
+                <a href="{% url 'activity_list' %}" class="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-secondary-dark transition">
+                    View All Activities
+                </a>
+            </div>
+        {% else %}
+            <p class="text-center text-primary">No upcoming activities at the moment.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-3xl font-bold text-dark mb-8 text-center">Why Join Our Platform?</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center p-6 bg-white rounded-lg shadow-md border border-accent">
+            <div class="bg-accent w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-users text-primary text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-dark mb-2">Join Clubs</h3>
+            <p class="text-primary">Explore and join clubs that match your interests and passions.</p>
+        </div>
+        
+        <div class="text-center p-6 bg-white rounded-lg shadow-md border border-accent">
+            <div class="bg-accent w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-calendar-check text-secondary text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-dark mb-2">Participate in Activities</h3>
+            <p class="text-primary">Take part in exciting events and activities organized by clubs.</p>
+        </div>
+        
+        <div class="text-center p-6 bg-white rounded-lg shadow-md border border-accent">
+            <div class="bg-accent w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-network-wired text-dark text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-dark mb-2">Connect & Network</h3>
+            <p class="text-primary">Build connections with like-minded students across campus.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}All Activities - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-dark mb-8">Upcoming Activities</h1>
+    
+    {% if activities %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for activity in activities %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition border border-accent">
+                    <div class="h-48 bg-gradient-to-r from-secondary to-primary flex items-center justify-center">
+                        {% if activity.image %}
+                            <img src="{{ activity.image.url }}" alt="{{ activity.title }}" class="h-full w-full object-cover">
+                        {% else %}
+                            <i class="fas fa-calendar-alt text-white text-6xl"></i>
+                        {% endif %}
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs text-primary font-semibold bg-accent-light px-2 py-1 rounded">{{ activity.club.name }}</span>
+                        <h3 class="text-xl font-semibold text-dark mt-2 mb-2">{{ activity.title }}</h3>
+                        <p class="text-primary text-sm mb-3">{{ activity.description|truncatewords:15 }}</p>
+                        <div class="space-y-1 text-sm text-secondary mb-4">
+                            <p><i class="fas fa-clock mr-1"></i>{{ activity.date|date:"M d, Y" }}{% if activity.start_time %} - {{ activity.start_time|time:"H:i" }}{% endif %}</p>
+                            <p><i class="fas fa-map-marker-alt mr-1"></i>{{ activity.location }}</p>
+                            <p><i class="fas fa-users mr-1"></i>{{ activity.participant_count }}{% if activity.max_participants > 0 %}/{{ activity.max_participants }}{% endif %} participants</p>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            {% if activity.is_full %}
+                                <span class="text-primary text-sm"><i class="fas fa-exclamation-circle mr-1"></i>Full</span>
+                            {% else %}
+                                <span class="text-secondary text-sm"><i class="fas fa-check-circle mr-1"></i>Open</span>
+                            {% endif %}
+                            <a href="{% url 'activity_detail' activity.pk %}" class="text-primary hover:text-primary-dark font-semibold">
+                                View Details →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <i class="fas fa-calendar-times text-accent text-6xl mb-4"></i>
+            <p class="text-primary text-xl">No upcoming activities at the moment.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

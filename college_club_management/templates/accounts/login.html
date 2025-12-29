@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - College Club Management{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-12">
+    <div class="bg-white rounded-lg shadow-md p-8 border border-accent">
+        <h1 class="text-2xl font-bold text-dark mb-6 text-center">User Login</h1>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-dark mb-1">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <p class="text-sm text-primary mt-1">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="text-sm text-primary">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+            
+            <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary-dark transition font-semibold">
+                Login
+            </button>
+        </form>
+        
+        <div class="mt-6 pt-6 border-t border-accent">
+            <p class="text-center text-primary mb-4">
+                Don't have an account? 
+                <a href="{% url 'register' %}" class="text-secondary hover:text-secondary-dark font-semibold">Register</a>
+            </p>
+            <p class="text-center text-primary text-sm mb-4">
+                Forgot your password?
+                <a href="{% url 'password_reset' %}" class="text-secondary hover:text-secondary-dark font-semibold">Reset it here</a>
+            </p>
+            <p class="text-center text-primary text-sm">
+                Are you a club leader? 
+                <a href="{% url 'leader_login' %}" class="text-secondary hover:text-secondary-dark font-semibold">Leader Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
